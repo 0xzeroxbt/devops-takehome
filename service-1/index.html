@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service-1 Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-8">Service Dashboard</h1>
+        
+        <!-- Control Section -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="flex justify-center">
+                <button id="toggleButton" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Start Service
+                </button>
+            </div>
+            <div id="connectionStatus" class="text-center mt-4 text-sm font-medium">
+                <span class="text-red-500">Disconnected</span>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            <!-- Messages Section -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">All Messages</h2>
+                <div id="messagesPane" class="bg-gray-50 border rounded-lg p-4 h-64 overflow-y-auto">
+                    <div class="text-gray-500 text-sm">No messages yet...</div>
+                </div>
+            </div>
+
+            <!-- Last Important Timestamp -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Last Important Timestamp</h2>
+                <div id="timestampDisplay" class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                    <div class="text-gray-500 text-sm">No timestamp received yet...</div>
+                </div>
+            </div>
+
+            <!-- Service-3 Numbers Section -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Service-3 Numbers</h2>
+                <div class="mb-4">
+                    <div class="flex justify-between text-sm text-gray-600 mb-2">
+                        <span>Min: <span id="minNumber" class="font-mono text-green-600">-</span></span>
+                        <span>Max: <span id="maxNumber" class="font-mono text-red-600">-</span></span>
+                    </div>
+                </div>
+                <div id="numbersDisplay" class="bg-gray-50 border rounded-lg p-4 h-32 overflow-y-auto">
+                    <div class="text-gray-500 text-sm">No numbers received yet...</div>
+                </div>
+            </div>
+
+            <!-- Message Input and Echo Section -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Send Message</h2>
+                <div class="mb-4">
+                    <div class="flex gap-2">
+                        <input 
+                            type="text" 
+                            id="messageInput" 
+                            placeholder="Type your message here..." 
+                            class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            disabled
+                        >
+                        <button 
+                            id="sendButton" 
+                            class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled
+                        >
+                            Send
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mt-6">
+                    <h3 class="text-lg font-medium text-gray-700 mb-2">Last Echoed Message</h3>
+                    <div id="echoDisplay" class="bg-green-50 border-l-4 border-green-500 p-4 rounded">
+                        <div class="text-gray-500 text-sm">No echoed message yet...</div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="index.js"></script>
+</body>
+</html>
