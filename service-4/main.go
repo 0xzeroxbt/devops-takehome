@@ -186,6 +186,16 @@ func healthCheck(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8083"
+	}
+
+	healthPort := os.Getenv("HEALTH_PORT")
+	if healthPort == "" {
+		healthPort = "9093"
+	}
+
 	apiToken = os.Getenv("API_TOKEN")
 	if apiToken == "" {
 		log.Fatal("Service-4: API_TOKEN environment variable is required")
@@ -200,13 +210,13 @@ func main() {
 	// WebSocket handler on port 8083
 	http.HandleFunc("/", handleWebSocket)
 	go func() {
-		log.Printf("Service-4 WebSocket server starting on :8083")
-		log.Fatal(http.ListenAndServe(":8083", nil))
+		log.Printf("Service-4 WebSocket server starting on :%s", port)
+		log.Fatal(http.ListenAndServe(":"+port, nil))
 	}()
 
 	// Health check on port 9093
 	healthMux := http.NewServeMux()
 	healthMux.HandleFunc("/health", healthCheck)
-	log.Printf("Service-4 health check starting on :9093")
-	log.Fatal(http.ListenAndServe(":9093", healthMux))
+	log.Printf("Service-4 health check starting on :%s", healthPort)
+	log.Fatal(http.ListenAndServe(":"+healthPort, healthMux))
 }

@@ -69,6 +69,16 @@ func healthCheck(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8082"
+	}
+
+	healthPort := os.Getenv("HEALTH_PORT")
+	if healthPort == "" {
+		healthPort = "9092"
+	}
+
 	apiToken = os.Getenv("API_TOKEN")
 	if apiToken == "" {
 		log.Fatal("Service-3: API_TOKEN environment variable is required")
@@ -79,12 +89,12 @@ func main() {
 
 	http.HandleFunc("/stream", streamHandler)
 	go func() {
-		log.Printf("Service-3 HTTP streaming server starting on :8082")
-		log.Fatal(http.ListenAndServe(":8082", nil))
+		log.Printf("Service-3 HTTP streaming server starting on :%s", port)
+		log.Fatal(http.ListenAndServe(":"+port, nil))
 	}()
 
 	healthMux := http.NewServeMux()
 	healthMux.HandleFunc("/health", healthCheck)
-	log.Printf("Service-3 health check starting on :9092")
-	log.Fatal(http.ListenAndServe(":9092", healthMux))
+	log.Printf("Service-3 health check starting on :%s", healthPort)
+	log.Fatal(http.ListenAndServe(":"+healthPort, healthMux))
 }

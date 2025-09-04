@@ -29,6 +29,11 @@ type ConnectionManager struct {
 	mu           sync.Mutex
 }
 
+var (
+	service3URL     string
+	service4Address string
+)
+
 func (ws *WebSocketConn) WriteMessage(data []byte) error {
 	ws.mu.Lock()
 	defer ws.mu.Unlock()
@@ -122,7 +127,7 @@ func connectToService3(connMgr *ConnectionManager) {
 			return
 		default:
 		}
-		req, err := http.NewRequest("GET", "http://localhost:8082/stream", nil)
+		req, err := http.NewRequest("GET", service3URL, nil)
 		if err != nil {
 			log.Printf("Service-2: Failed to create request for service-3: %v", err)
 			time.Sleep(5 * time.Second)
@@ -177,7 +182,7 @@ func connectToService4(connMgr *ConnectionManager) {
 			return
 		default:
 		}
-		conn, err := net.Dial("tcp", "localhost:8083")
+		conn, err := net.Dial("tcp", service4Address)
 		if err != nil {
 			log.Printf("Service-2: Failed to connect to service-4: %v", err)
 			time.Sleep(5 * time.Second)
@@ -355,6 +360,16 @@ func healthCheck(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8081"
+	}
+
+	healthPort := os.Getenv("HEALTH_PORT")
+	if healthPort == "" {
+		healthPort = "9091"
+	}
+
 	service3Token = os.Getenv("SERVICE3_API_TOKEN")
 	if service3Token == "" {
 		log.Fatal("Service-2: SERVICE3_API_TOKEN environment variable is required")
@@ -365,16 +380,26 @@ func main() {
 		log.Fatal("Service-2: SERVICE4_API_TOKEN environment variable is required")
 	}
 
+	service3URL = os.Getenv("SERVICE3_URL")
+	if service3URL == "" {
+		log.Fatal("Service-2: SERVICE3_URL environment variable is required")
+	}
+
+	service4Address = os.Getenv("SERVICE4_ADDRESS")
+	if service4Address == "" {
+		log.Fatal("Service-2: SERVICE4_ADDRESS environment variable is required")
+	}
+
 	log.Printf("Service-2: Starting with API tokens for service-3 and service-4")
 
 	http.HandleFunc("/", handleWebSocket)
 	go func() {
-		log.Printf("Service-2 WebSocket proxy starting on :8081")
-		log.Fatal(http.ListenAndServe(":8081", nil))
+		log.Printf("Service-2 WebSocket proxy starting on :%s", port)
+		log.Fatal(http.ListenAndServe(":"+port, nil))
 	}()
 
 	healthMux := http.NewServeMux()
 	healthMux.HandleFunc("/health", healthCheck)
-	log.Printf("Service-2 health check starting on :9091")
-	log.Fatal(http.ListenAndServe(":9091", healthMux))
+	log.Printf("Service-2 health check starting on :%s", healthPort)
+	log.Fatal(http.ListenAndServe(":"+healthPort, healthMux))
 }
